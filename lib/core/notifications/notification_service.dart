@@ -18,8 +18,8 @@ class NotificationService {
   NotificationService({
     required NotificationsRepository notificationsRepository,
     required LocalStorage localStorage,
-  })  : _notificationsRepository = notificationsRepository,
-        _localStorage = localStorage;
+  }) : _notificationsRepository = notificationsRepository,
+       _localStorage = localStorage;
 
   final NotificationsRepository _notificationsRepository;
   final LocalStorage _localStorage;
@@ -29,11 +29,11 @@ class NotificationService {
 
   static const AndroidNotificationChannel _androidChannel =
       AndroidNotificationChannel(
-    'maribel_high_importance',
-    'Maribel Notifications',
-    description: 'Push notifications for Maribel Maternity Care',
-    importance: Importance.high,
-  );
+        'maribel_high_importance',
+        'Maribel Notifications',
+        description: 'Push notifications for Maribel Maternity Care',
+        importance: Importance.high,
+      );
 
   bool _initialized = false;
   RemoteMessage? _pendingInitialMessage;
@@ -90,7 +90,15 @@ class NotificationService {
     if (!_isInvestorSession()) return;
 
     try {
+      if (!kIsWeb && Platform.isIOS && !await _waitForApnsToken()) {
+        appLog(
+          'APNS token not received. Check the Push Notifications capability, '
+          'the APNs key in Firebase, and that this is a real device.',
+        );
+        return;
+      }
       final token = await _messaging.getToken();
+      appLog("FCM token is $token");
       if (token == null || token.isEmpty) {
         appLog('FCM token unavailable');
         return;
@@ -99,6 +107,17 @@ class NotificationService {
     } catch (e) {
       appLog('Failed to register FCM device token: $e');
     }
+  }
+
+  /// On iOS the FCM token can only be fetched once APNs has handed the device
+  /// token over, which happens asynchronously after permission is granted.
+  Future<bool> _waitForApnsToken() async {
+    for (var i = 0; i < 10; i++) {
+      final apnsToken = await _messaging.getAPNSToken();
+      if (apnsToken != null) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
   }
 
   bool _isInvestorSession() {
@@ -114,8 +133,8 @@ class NotificationService {
     final platform = Platform.isIOS
         ? 'ios'
         : Platform.isAndroid
-            ? 'android'
-            : null;
+        ? 'android'
+        : null;
     if (platform == null) return;
 
     try {
@@ -132,8 +151,9 @@ class NotificationService {
   }
 
   Future<void> _initLocalNotifications() async {
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -151,9 +171,10 @@ class NotificationService {
       },
     );
 
-    final androidPlugin =
-        _localNotifications.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _localNotifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.createNotificationChannel(_androidChannel);
   }
 
@@ -164,14 +185,13 @@ class NotificationService {
       sound: true,
     );
     if (kDebugMode) {
-      appLog(
-        'Notification permission: ${settings.authorizationStatus}',
-      );
+      appLog('Notification permission: ${settings.authorizationStatus}');
     }
 
-    final androidPlugin =
-        _localNotifications.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _localNotifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.requestNotificationsPermission();
   }
 
@@ -225,9 +245,7 @@ class NotificationService {
     if (navigator == null) return;
 
     navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const NotificationScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const NotificationScreen()),
     );
   }
 }

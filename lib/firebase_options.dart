@@ -60,11 +60,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDCz9pgHoskzMAP39EuX2gNvCkgD5PjPfI',
-    appId: '1:642905262049:ios:7aa91447f7601b4da934a0',
+    appId: '1:642905262049:ios:7267aa39a504b7c4a934a0',
     messagingSenderId: '642905262049',
     projectId: 'maribel-wellness',
     storageBucket: 'maribel-wellness.firebasestorage.app',
-    iosBundleId: 'com.example.maribelWellnessCentreApplication',
+    iosBundleId: 'com.mictco.maribel.investment',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
