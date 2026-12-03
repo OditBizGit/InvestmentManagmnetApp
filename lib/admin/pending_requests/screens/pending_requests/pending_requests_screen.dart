@@ -35,7 +35,7 @@ class PendingRequestsScreen extends StatelessWidget {
     if (!AdminNavPermissions.canAccessPendingRequests(role)) {
       return const _PendingRequestsAccessDenied();
     }
-    // SuperAdmin can open the screen but is strictly read-only.
+    // MarketingManager and SuperAdmin can review; other roles are denied above.
     final canReview = AdminNavPermissions.canReviewPendingRequests(role);
 
     return MultiRepositoryProvider(

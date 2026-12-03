@@ -21,7 +21,7 @@ class ReviewRequestScreen extends StatefulWidget {
   final String requestId;
   final VoidCallback onBack;
 
-  /// False for view-only roles (SuperAdmin): details only, no approve/reject.
+  /// False for view-only access (no review rights): details only, no approve/reject.
   final bool canReview;
 
   @override

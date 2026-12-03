@@ -12,20 +12,18 @@ const _newItems = [
 
 void main() {
   group('AdminNavPermissions (TC02)', () {
-    test('Admin and SuperAdmin can open the new report items', () {
-      for (final role in ['Admin', 'SuperAdmin']) {
-        for (final item in _newItems) {
-          expect(
-            AdminNavPermissions.canOpen(item, role),
-            isTrue,
-            reason: '$role / $item',
-          );
-        }
+    test('SuperAdmin can open the new report items', () {
+      for (final item in _newItems) {
+        expect(
+          AdminNavPermissions.canOpen(item, 'SuperAdmin'),
+          isTrue,
+          reason: 'SuperAdmin / $item',
+        );
       }
     });
 
-    test('FinancialManager and MarketingManager cannot open them', () {
-      for (final role in ['FinancialManager', 'MarketingManager']) {
+    test('Admin, FinancialManager and MarketingManager cannot open them', () {
+      for (final role in ['Admin', 'FinancialManager', 'MarketingManager']) {
         for (final item in _newItems) {
           expect(
             AdminNavPermissions.canOpen(item, role),
@@ -38,9 +36,9 @@ void main() {
   });
 
   group('AdminSideDrawer Reports group (TC01)', () {
-    test('lists the report items in order for Admin', () {
+    test('lists the report items in order for SuperAdmin', () {
       final reports = AdminSideDrawer.destinationsForRole(
-        'Admin',
+        'SuperAdmin',
       ).firstWhere((d) => d.label == 'Reports');
 
       expect(reports.children.map((c) => c.label).toList(), [
@@ -62,8 +60,8 @@ void main() {
       expect(reports.children.map((c) => c.item).skip(2).toList(), _newItems);
     });
 
-    test('managers see no Reports group', () {
-      for (final role in ['FinancialManager', 'MarketingManager']) {
+    test('Admin and managers see no Reports group', () {
+      for (final role in ['Admin', 'FinancialManager', 'MarketingManager']) {
         final labels = AdminSideDrawer.destinationsForRole(
           role,
         ).map((d) => d.label);

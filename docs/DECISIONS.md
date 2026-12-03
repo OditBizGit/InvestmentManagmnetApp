@@ -170,3 +170,18 @@ Format: date — decision — approved by — status.
 | M14 | Button disabled during dialog and send; outside-tap on dialog = Cancel; Back disabled while sending; `isClosed`/`mounted` guards | Team Head | Approved |
 | M15 | Settings hub keeps one `_show*` flag per screen; single-enum refactor deferred to a future ADR | Team Head | Approved |
 | M16 | camelCase or PascalCase keys accepted; numbers int/double/numeric string | Team Head | Approved |
+
+## 2026-12-03 — Role permissions: SuperAdmin actions, Admin restrictions (spec: docs/superpowers/specs/2026-12-03-role-permissions-superadmin-admin-design.md)
+
+| # | Decision | Approved by | Status |
+|---|---|---|---|
+| P1 | Admin loses Dashboard and the whole Reports group (all five report screens) | PM (2026-12-03) | Approved |
+| P2 | SuperAdmin gets Marketing's Pending Requests actions and Financial's Monthly List actions (`canReviewPendingRequests`, `canModifyMonthlyList` include SuperAdmin); supersedes the view-only parts of the 2026-11-25 SuperAdmin decisions | PM (2026-12-03) | Approved |
+| P3 | Only the explicit `Admin` role changes; null/unknown roles keep the existing fallback set | Team Head | Approved |
+| P4 | Admin's default tab is Investors | Team Head | Approved |
+| P5 | Frontend only; Admin's API access to Dashboard/Reports endpoints is unchanged, so this is a UI rule, not a security boundary | Team Head (reported to PM) | Approved |
+| P6 | All role rules stay in `AdminNavPermissions`; no role checks added to screens | Team Head | Approved |
+| P7 | Local backend branch authorises ReviewPaymentRequest/ReviewBlockRequest for MarketingManager and ReviewPaymentVerification for FinancialManager only; SuperAdmin API support is per the PM and not verifiable locally; if missing, the API answers 403 and the UI shows the error | Team Head | Open risk |
+| P4 (revised) | Admin's landing tab = Dashboard if allowed, else the first allowed item (Investors for Admin); derived from the same permission set | Team Head (Architect) | Approved |
+| P8 | Comment-only edits in the Pending Requests / Monthly List files that still describe SuperAdmin as view-only | Team Head (Architect + QA) | Approved |
+| P9 | Null/unknown-role fail-open (keeps Dashboard/Reports) is an accepted risk, per the PM's "other roles keep existing permissions"; admin login only allows the four roles | Team Head (reported to PM) | Accepted risk |

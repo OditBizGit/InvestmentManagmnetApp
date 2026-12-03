@@ -29,9 +29,10 @@ None.
 ## Business rules / permissions (`AdminNavPermissions`)
 - Roles: `Admin`, `SuperAdmin`, `FinancialManager`, `MarketingManager`. Web-login roles = these four; dropdown labels "Admin", "Super Admin", "Financial Manager", "Marketing Manager"; `apiRoleForWebLoginLabel` maps label -> API role (default Admin).
 - `normalizeRole`: lowercase, whitespace removed.
-- `allowedDrawerItems`: MarketingManager -> {pendingRequests}; FinancialManager -> {monthlyList}; SuperAdmin -> all items (explicit branch; Pending Requests and Monthly List are view-only for SuperAdmin); otherwise (Admin, other, null) -> all items except pendingRequests and monthlyList (PM 2026-11-25, SA1).
-- Helpers: `isSuperAdmin`; `canAccessPendingRequests` = MarketingManager or SuperAdmin; `canReviewPendingRequests` = MarketingManager only (accept/reject payment requests, approve/reject block requests); `canAccessMonthlyList` = FinancialManager or SuperAdmin; `canModifyMonthlyList` = FinancialManager only. Screens pass the resulting flag down as a required constructor bool; the API enforces the same rules.
-- `defaultDrawerItem`: Marketing -> pendingRequests; Financial -> monthlyList; else dashboard. Shell falls back to first allowed item if default is not openable.
+- `allowedDrawerItems`: MarketingManager -> {pendingRequests}; FinancialManager -> {monthlyList}; SuperAdmin -> all items (explicit branch); Admin -> investors, fundingPayments, workProgress, manageUsers, duePayments, settings (the fallback minus `_adminHiddenItems` = dashboard, reports, staffReport, expectedVsActual, refundTermination, investorStatement; PM 2026-12-03, P1); otherwise (other, null) -> all items except pendingRequests and monthlyList (PM 2026-11-25, SA1; unchanged).
+- Helpers: `isSuperAdmin`, `isAdmin` (exact normalised match); `canAccessPendingRequests` = MarketingManager or SuperAdmin; `canReviewPendingRequests` = MarketingManager or SuperAdmin (accept/reject payment requests, approve/reject block requests; SuperAdmin added 2026-12-03, P2); `canAccessMonthlyList` = FinancialManager or SuperAdmin; `canModifyMonthlyList` = FinancialManager or SuperAdmin (SuperAdmin added 2026-12-03, P2). Screens pass the resulting flag down as a required constructor bool; the API enforces the same rules.
+- `defaultDrawerItem`: Marketing -> pendingRequests; Financial -> monthlyList; else dashboard when the role can open it, otherwise the first allowed item (Investors for Admin). Shell still falls back to the first allowed item if the default is not openable.
+- Admin direct navigation: `_onSelect` ignores items the role cannot open and `_screenFor` returns an empty widget for them, so Admin cannot reach Dashboard or any Reports screen (the only `AdminNavigateNotification` sender is the Dashboard's quick actions). This is a UI rule: the API still authorises Admin on Dashboard/Report endpoints (P5). Unknown/null roles keep the old fallback (accepted risk P9).
 - `_onSelect` ignores the already-selected item and items the role cannot open.
 - Source comment: permissions are local "until backend permissions arrive".
 
@@ -45,7 +46,8 @@ flowchart TD
   A[AdminMainScreen init] --> B{role}
   B -->|MarketingManager| P[Pending Requests]
   B -->|FinancialManager| M[Monthly List]
-  B -->|Admin/SuperAdmin| D[Dashboard]
+  B -->|SuperAdmin| D[Dashboard]
+  B -->|Admin| I[Investors]
   D -->|drawer or quick action| X{canOpen?}
   X -->|yes| S[IndexedStack index change]
   X -->|no| N[ignored]

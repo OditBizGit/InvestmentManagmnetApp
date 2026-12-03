@@ -93,6 +93,8 @@ void main() {
   testWidgets('T8: label sits directly under the logo, above the nav list', (
     tester,
   ) async {
+    // Dashboard is the first tile for SuperAdmin only (Admin lost it).
+    await getIt<LocalStorage>().setUserRole('SuperAdmin');
     await _pump(tester, _drawerWithLabel('Maribel Dummy'));
 
     final logo = find.byWidgetPredicate(

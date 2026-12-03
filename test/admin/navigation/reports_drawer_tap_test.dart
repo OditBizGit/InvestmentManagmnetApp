@@ -24,17 +24,20 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
 }
 
 void main() {
-  setUp(() async {
+  Future<void> useRole(String role) async {
     SharedPreferences.setMockInitialValues({});
     final storage = await LocalStorage.init(secureStorage: FakeSecureStorage());
-    await storage.setUserRole('Admin');
+    await storage.setUserRole(role);
     await getIt.reset();
     getIt.registerSingleton<LocalStorage>(storage);
-  });
+  }
+
+  // Reports is visible to SuperAdmin only (Admin lost it, PM 2026-12-03).
+  setUp(() => useRole('SuperAdmin'));
 
   tearDown(() => getIt.reset());
 
-  testWidgets('tapping each new drawer item selects it (TC01)', (tester) async {
+  testWidgets('SuperAdmin tapping each report item selects it (TC01)', (tester) async {
     final selected = <AdminDrawerItem>[];
     await _pump(
       tester,
@@ -62,5 +65,26 @@ void main() {
     }
 
     expect(selected, expected.values.toList());
+  });
+
+  testWidgets('Admin sees no Dashboard and no Reports group in the drawer', (
+    tester,
+  ) async {
+    await useRole('Admin');
+    await _pump(
+      tester,
+      AdminSideDrawer(
+        selectedItem: AdminDrawerItem.investors,
+        onItemSelected: (_) {},
+        onLogout: () {},
+        animate: false,
+      ),
+    );
+
+    expect(find.text('Dashboard'), findsNothing);
+    expect(find.text('Reports'), findsNothing);
+    expect(find.text('Expected vs Actual'), findsNothing);
+    expect(find.text('Investors'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 }

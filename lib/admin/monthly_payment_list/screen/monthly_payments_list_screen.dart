@@ -59,7 +59,7 @@ class _MonthlyPaymentListView extends StatefulWidget {
 
   final bool isActive;
 
-  /// False for view-only roles (SuperAdmin): no review intents or API writes.
+  /// False for view-only access (no modify rights): no review intents or API writes.
   final bool canModify;
 
   @override

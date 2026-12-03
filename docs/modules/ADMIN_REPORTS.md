@@ -69,7 +69,7 @@ Repository quirk: in `getInvestorTypeCount` the message lookup uses the key `'m 
 - Funding overview range limited to 12 months in UI.
 - Staff report period values sent exactly `ThisMonth`, `LastMonth`, `Custom`; From/To included only for Custom.
 - Staff total on detail screen uses `paymentAmount` sum (not `staffAllocatedAmount`/`netAmount`).
-- Access: Admin and SuperAdmin only (drawer excludes these for Financial/Marketing managers); `_screenFor` returns empty widget for others so no fetch occurs.
+- Access (UI): SuperAdmin only, plus null/unknown roles on the old fallback; the drawer excludes the whole Reports group (Overview, Staff Report, Expected vs Actual, Refunds & Terminations, Investor Statement) for Admin since 2026-12-03 (P1), and for Financial/Marketing managers. The API (`ReportController`) still authorises Admin and SuperAdmin, so hiding for Admin is a UI rule only; `_screenFor` returns empty widget for others so no fetch occurs.
 
 ## User workflow
 1. Reports > Overview: cards, chart, work progress, investor summary, recent transactions load. Change chart dates to refetch.

@@ -20,7 +20,7 @@ class PendingRequestsListSection extends StatefulWidget {
 
   final ValueChanged<PendingRequestModel> onReview;
 
-  /// False for view-only roles (SuperAdmin): no review wording, no
+  /// False for view-only access (no review rights): no review wording, no
   /// approve/reject on the Terminated Investor tab.
   final bool canReview;
 

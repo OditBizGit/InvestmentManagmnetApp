@@ -98,7 +98,7 @@ class MonthlyPaymentTable extends StatefulWidget {
     this.isReviewSubmitting = false,
   });
 
-  /// When true (view-only roles) every modify control is not built: select
+  /// When true (view-only access) every modify control is not built: select
   /// checkboxes, Actions column (Approve, Reject, Save) and "Approve All".
   final bool readOnly;
   final List<MonthlyPayment> payments;
