@@ -63,9 +63,9 @@ Complete feature inventory of the Maribel Wellness Centre Flutter app. Source of
 - **Doc:** [modules/ADMIN_REPORTS.md](modules/ADMIN_REPORTS.md).
 
 ### 2.8 Settings (`lib/admin/settings`)
-- **Responsibility:** hub of six in-place sub-screens: Create Project (single project only; image + signature; fund-limit dialog), Staff & Allocation, Create Admin, User Complaints, Investor Rating / Top Rated (max 5, dashboard visibility toggle), and a hidden local-only staff-permissions screen.
-- **Cubits/Repositories:** `CreateProjectCubit`/`ProjectRepository`, `StaffAllocationCubit`/`StaffRepository`, `CreateAdminCubit`/`CreateAdminRepository`, `UserComplaintsCubit`/`UserComplaintsRepository`, `InvestorRatingCubit`/`InvestorRatingRepository`.
-- **API:** `CreateProject`, `GetProjects`, `CreateStaff`, `GetStaffList`, `GetInvestorsByStaff/{staffId}`, `CreateAdmin`, `GetAdmins`, `GetComplaints`, `ViewComplaint`, `SolveComplaint`, `InvestorRatingDetails`, `SaveInvestorStarRating`, `AddTopInvestor`, `RemoveTopInvestor`, `GetTopInvestors`, `UpdateTopInvestorsInvestorVisibility`.
+- **Responsibility:** hub of seven in-place sub-screens: Create Project (single project only; image + signature; fund-limit dialog), Staff & Allocation, Create Admin, User Complaints, Investor Rating / Top Rated (max 5, dashboard visibility toggle), Custom Messages (send an announcement to all active investors, with confirmation and a sending summary), and a hidden local-only staff-permissions screen.
+- **Cubits/Repositories:** `CreateProjectCubit`/`ProjectRepository`, `StaffAllocationCubit`/`StaffRepository`, `CreateAdminCubit`/`CreateAdminRepository`, `UserComplaintsCubit`/`UserComplaintsRepository`, `InvestorRatingCubit`/`InvestorRatingRepository`, `CustomMessagesCubit`/`AnnouncementRepository`.
+- **API:** `CreateProject`, `GetProjects`, `CreateStaff`, `GetStaffList`, `GetInvestorsByStaff/{staffId}`, `CreateAdmin`, `GetAdmins`, `Announcement/SendToInvestors`, `GetComplaints`, `ViewComplaint`, `SolveComplaint`, `InvestorRatingDetails`, `SaveInvestorStarRating`, `AddTopInvestor`, `RemoveTopInvestor`, `GetTopInvestors`, `UpdateTopInvestorsInvestorVisibility`.
 - **Depends on:** funding&payments (limit dialog), investors. **Doc:** [modules/ADMIN_SETTINGS.md](modules/ADMIN_SETTINGS.md).
 
 ### 2.9 User Management (`lib/admin/user_management`)

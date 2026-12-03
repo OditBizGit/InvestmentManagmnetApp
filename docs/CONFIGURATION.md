@@ -6,7 +6,8 @@
 ## API base URL
 - Defined as `const String kBaseUrl` in `lib/core/network/service_locator.dart` (plain `http://` with an IP:port host, trailing slash; see file for the literal). Also registered as get_it `String` named `'baseUrl'`, and used for `BaseOptions.baseUrl` and media URL resolution (`resolveMediaUrl` exists in both `service_locator.dart` and `lib/core/utils/media_url.dart`, the latter also normalises `\`, `~/`, `data:` URIs).
 - Endpoint paths: `lib/core/constants/api_endpoints.dart` (paths only, see API_CLIENT_CORE.md).
-- Single environment; no dev/staging/prod switch. Android allows cleartext HTTP (`usesCleartextTraffic="true"`) because `kBaseUrl` is plain HTTP to a raw IP; moving to HTTPS is planned (security finding C1, D1). Android `allowBackup="false"`. Release builds are still signed with the debug key (M1, open).
+- Two environments are declared as constants: `kLiveBaseUrl` (`http://maribell.mictco.com:3052/`) and `kDummyBaseUrl` (`http://103.38.50.206:3061/`). `kBaseUrl` points at one of them (currently `kDummyBaseUrl`); switching is a one-line edit. `environmentLabelFor(url)` maps a URL (ignoring a trailing `/` and case) to "Maribel Live" / "Maribel Dummy" / null, and `kEnvironmentLabel = environmentLabelFor(kBaseUrl)` feeds the admin drawer label, so the label always follows the active URL. A test fails if `kBaseUrl` matches neither constant.
+- No dev/staging/prod build flavors; the switch is source-level. Android allows cleartext HTTP (`usesCleartextTraffic="true"`) because `kBaseUrl` is plain HTTP to a raw IP; moving to HTTPS is planned (security finding C1, D1). Android `allowBackup="false"`. Release builds are still signed with the debug key (M1, open).
 - No API keys in Dart config; the Bearer token comes from login (see AUTHENTICATION.md).
 
 ## Firebase

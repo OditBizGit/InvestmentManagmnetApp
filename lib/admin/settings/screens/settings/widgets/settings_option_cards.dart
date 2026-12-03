@@ -11,6 +11,7 @@ enum SettingsOptionType {
   adminSettings,
   userComplaints,
   investorRating,
+  customMessages,
 }
 
 class SettingsOptionCards extends StatelessWidget {
@@ -73,6 +74,15 @@ class SettingsOptionCards extends StatelessWidget {
       iconBg: Color(0xFFFFF3E8),
       useStarIcon: true,
     ),
+    _OptionData(
+      type: SettingsOptionType.customMessages,
+      title: 'Custom Messages',
+      description: 'Send an announcement to all active investors',
+      icon: ImageConstants.notification,
+      iconColor: Color(0xFF5B8DEF),
+      iconBg: Color(0xFFEAF1FC),
+      useCampaignIcon: true,
+    ),
   ];
 
   @override
@@ -127,6 +137,7 @@ class _OptionData {
     this.usePersonAddIcon = false,
     this.useAdminSettingsIcon = false,
     this.useStarIcon = false,
+    this.useCampaignIcon = false,
   });
 
   final SettingsOptionType type;
@@ -138,6 +149,7 @@ class _OptionData {
   final bool usePersonAddIcon;
   final bool useAdminSettingsIcon;
   final bool useStarIcon;
+  final bool useCampaignIcon;
 }
 
 class _OptionTile extends StatelessWidget {
@@ -196,6 +208,12 @@ class _OptionTile extends StatelessWidget {
                     : data.useStarIcon
                     ? Icon(
                         Icons.star_rounded,
+                        size: 22,
+                        color: data.iconColor,
+                      )
+                    : data.useCampaignIcon
+                    ? Icon(
+                        Icons.campaign_rounded,
                         size: 22,
                         color: data.iconColor,
                       )

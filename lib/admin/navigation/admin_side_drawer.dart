@@ -42,6 +42,7 @@ class AdminSideDrawer extends StatelessWidget {
     required this.onLogout,
     this.collapsed = false,
     this.animate = true,
+    this.environmentLabel = _useActiveEnvironmentLabel,
   });
 
   final AdminDrawerItem selectedItem;
@@ -49,6 +50,18 @@ class AdminSideDrawer extends StatelessWidget {
   final VoidCallback onLogout;
   final bool collapsed;
   final bool animate;
+
+  /// Environment text shown under the logo. Omit to use [kEnvironmentLabel];
+  /// pass null to show no label.
+  final String? environmentLabel;
+
+  static const String _useActiveEnvironmentLabel =
+      '__use_active_environment_label__';
+
+  String? get _resolvedEnvironmentLabel =>
+      environmentLabel == _useActiveEnvironmentLabel
+      ? kEnvironmentLabel
+      : environmentLabel;
 
   static const double sidebarWidth = 248;
   static const double collapsedWidth = 72;
@@ -206,14 +219,31 @@ class AdminSideDrawer extends StatelessWidget {
                     : CrossAxisAlignment.center,
                 children: [
                   if (showLabels)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Image.asset(
-                        ImageConstants.newAdminIcon,
-                        height: 55,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.center,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Image.asset(
+                            ImageConstants.newAdminIcon,
+                            height: 55,
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                          ),
+                        ),
+                        if (_resolvedEnvironmentLabel case final label?)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ),
+                      ],
                     )
                   else
                     Tooltip(
