@@ -17,7 +17,7 @@ class PendingRequestsOverviewSection extends StatelessWidget {
 
   final PendingRequestsOverviewStats overview;
 
-  /// False for view-only roles (SuperAdmin): the subtitle drops "approve".
+  /// False for view-only access (no review rights): the subtitle drops "approve".
   final bool canReview;
   final VoidCallback? onRefresh;
   final bool isRefreshing;

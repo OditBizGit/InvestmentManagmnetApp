@@ -36,9 +36,35 @@ import 'package:maribel_wellness_centre_application/user/updates/repository/upda
 /// Global service locator instance.
 final GetIt getIt = GetIt.instance;
 
+/// Live API base URL.
+const String kLiveBaseUrl = 'http://maribell.mictco.com:3052/';
+
+/// Dummy (test) API base URL.
+const String kDummyBaseUrl = 'http://103.38.50.206:3061/';
+
 /// API base URL used by network clients / repositories.
- const String kBaseUrl = 'http://maribell.mictco.com:3052/';
-//const String kBaseUrl = 'http://103.38.50.206:3061/';
+/// Switch environment by pointing kBaseUrl at kLiveBaseUrl or kDummyBaseUrl.
+const String kBaseUrl = kDummyBaseUrl;
+
+String _normalizeBaseUrl(String url) {
+  final trimmed = url.trim();
+  final withoutSlash = trimmed.endsWith('/')
+      ? trimmed.substring(0, trimmed.length - 1)
+      : trimmed;
+  return withoutSlash.toLowerCase();
+}
+
+/// Environment name for [baseUrl] ('Maribel Live' / 'Maribel Dummy'), or null
+/// when it matches neither known URL. Ignores a trailing '/' and letter case.
+String? environmentLabelFor(String baseUrl) {
+  final normalized = _normalizeBaseUrl(baseUrl);
+  if (normalized == _normalizeBaseUrl(kLiveBaseUrl)) return 'Maribel Live';
+  if (normalized == _normalizeBaseUrl(kDummyBaseUrl)) return 'Maribel Dummy';
+  return null;
+}
+
+/// Label for the active [kBaseUrl]; shown in the admin side drawer.
+final String? kEnvironmentLabel = environmentLabelFor(kBaseUrl);
 
 /// Builds a full URL from a stored relative path such as `/investorphotos/...`.
 String? resolveMediaUrl(String? path) {

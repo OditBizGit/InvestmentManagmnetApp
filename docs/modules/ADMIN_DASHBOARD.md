@@ -65,7 +65,7 @@ Work phases come from `AddPhaseRepository.workPhaseList()` (work_progress module
 - Role access: dashboard hidden from Marketing Manager and Financial Manager (see ADMIN_NAVIGATION.md).
 
 ## User workflow
-1. Admin signs in; shell opens Dashboard (default for Admin/SuperAdmin).
+1. SuperAdmin (and null/unknown roles) sign in and the shell opens Dashboard. The `Admin` role has no Dashboard since 2026-12-03 (P1) and lands on Investors.
 2. Screen becomes active -> `loadDashboard()` runs.
 3. Admin optionally changes From/To dates -> summary refetched.
 4. Pull to refresh reloads everything.

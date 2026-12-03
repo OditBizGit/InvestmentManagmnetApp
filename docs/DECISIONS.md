@@ -136,3 +136,52 @@ Format: date — decision — approved by — status.
 | K8 | Four nullable columns (`AadhaarBackPhoto`, `PanCardBackPhoto`, `in_aadhaarbackphoto`, `in_pancardbackphoto`, VARCHAR(500)); existing columns stay as Front; no document table (approved schema change) | PM | Approved |
 | K9 | Extend the existing upload workflow only (endpoints, DTOs, service, `SavePublicImageAsync`, SP actions, nominee-slot mapping, tracking and cleanup); no new endpoint, service or storage | PM | Approved |
 | K10 | New flat request fields (`…Back…` twins) and response properties; no nested `documents[]` | Team Head (Solution Architect) | Approved |
+
+## 2026-12-03 — Environment label in the Admin Side Drawer (spec: docs/superpowers/specs/2026-12-03-environment-label-admin-drawer-design.md)
+
+| # | Decision | Approved by | Status |
+|---|---|---|---|
+| E1 | `http://103.38.50.206:3061/` = Dummy, `http://maribell.mictco.com:3052/` = Live | PM (2026-12-03) | Approved |
+| E2 | Two constants `kLiveBaseUrl` / `kDummyBaseUrl`; `kBaseUrl` points at one; label derived from `kBaseUrl` only (no separate flag) | Team Head (Solution Architect check) | Approved |
+| E3 | Collapsed drawer shows no label | Team Head | Approved |
+| E4 | The text label named in the PM request is the design source; no new component, colour or asset | Team Head | Approved |
+| E5 | `kBaseUrl` name, type, value and all consumers unchanged; no API/DI/Dio change | Team Head | Approved |
+| E6 | `AdminSideDrawer` gets optional `String? environmentLabel` (defaults to `kEnvironmentLabel`) for testability; `environmentLabelFor` ignores trailing `/` and case | Team Head (QA + Architect) | Approved |
+| E7 | Test asserts `environmentLabelFor(kBaseUrl) != null` | Team Head (Architect) | Approved |
+| E8 | Old commented URL line removed; label inside the expanded-logo branch; nav list shifts down by label height | Team Head (Architect) | Approved |
+
+## 2026-12-03 — Custom Messages screen (spec: docs/superpowers/specs/2026-12-03-custom-messages-screen-design.md)
+
+| # | Decision | Approved by | Status |
+|---|---|---|---|
+| M1 | Confirmation dialog before sending an announcement to all investors | PM (2026-12-03) | Approved |
+| M2 | Logging records lengths and counts only, never the announcement text, request body or response body (`no_sensitive_logging_test`, SECURITY.md) | Team Head (reported to PM) | Approved |
+| M3 | Screen-local RepositoryProvider/BlocProvider, no get_it registration (as Create Admin) | Team Head | Approved |
+| M4 | Sealed cubit states Initial / Sending / Success / Failure | Team Head | Approved |
+| M5 | Trim both values before validating and sending; no length limits invented | Team Head | Approved |
+| M6 | Success clears the form and shows the summary; failure keeps the text | Team Head | Approved |
+| M7 | The PM's text spec plus existing Settings card, breadcrumb and form components is the design source | Team Head | Approved |
+| M8 | Settings access unchanged (Admin, SuperAdmin) | Team Head | Approved |
+| M9 | Endpoint contract is PM-provided; the local backend has no Announcement code, so it is unverified and the app is not run against any server | Team Head | Open risk |
+| M10 | Per-request `receiveTimeout` 120 s for the announcement POST (global Dio unchanged); one constant | Team Head (Architect); PM may adjust | Approved |
+| M11 | Timeout shows "may still be sending, check before sending again" | Team Head | Approved |
+| M12 | Errors mapped in the cubit with `ApiErrorMessage.from(..., fallback: 'Failed to send announcement.')` | Team Head | Approved |
+| M13 | Success without usable `data`: message plus "Summary not returned by the server.", no zeros | Team Head | Approved |
+| M14 | Button disabled during dialog and send; outside-tap on dialog = Cancel; Back disabled while sending; `isClosed`/`mounted` guards | Team Head | Approved |
+| M15 | Settings hub keeps one `_show*` flag per screen; single-enum refactor deferred to a future ADR | Team Head | Approved |
+| M16 | camelCase or PascalCase keys accepted; numbers int/double/numeric string | Team Head | Approved |
+
+## 2026-12-03 — Role permissions: SuperAdmin actions, Admin restrictions (spec: docs/superpowers/specs/2026-12-03-role-permissions-superadmin-admin-design.md)
+
+| # | Decision | Approved by | Status |
+|---|---|---|---|
+| P1 | Admin loses Dashboard and the whole Reports group (all five report screens) | PM (2026-12-03) | Approved |
+| P2 | SuperAdmin gets Marketing's Pending Requests actions and Financial's Monthly List actions (`canReviewPendingRequests`, `canModifyMonthlyList` include SuperAdmin); supersedes the view-only parts of the 2026-11-25 SuperAdmin decisions | PM (2026-12-03) | Approved |
+| P3 | Only the explicit `Admin` role changes; null/unknown roles keep the existing fallback set | Team Head | Approved |
+| P4 | Admin's default tab is Investors | Team Head | Approved |
+| P5 | Frontend only; Admin's API access to Dashboard/Reports endpoints is unchanged, so this is a UI rule, not a security boundary | Team Head (reported to PM) | Approved |
+| P6 | All role rules stay in `AdminNavPermissions`; no role checks added to screens | Team Head | Approved |
+| P7 | Local backend branch authorises ReviewPaymentRequest/ReviewBlockRequest for MarketingManager and ReviewPaymentVerification for FinancialManager only; SuperAdmin API support is per the PM and not verifiable locally; if missing, the API answers 403 and the UI shows the error | Team Head | Open risk |
+| P4 (revised) | Admin's landing tab = Dashboard if allowed, else the first allowed item (Investors for Admin); derived from the same permission set | Team Head (Architect) | Approved |
+| P8 | Comment-only edits in the Pending Requests / Monthly List files that still describe SuperAdmin as view-only | Team Head (Architect + QA) | Approved |
+| P9 | Null/unknown-role fail-open (keeps Dashboard/Reports) is an accepted risk, per the PM's "other roles keep existing permissions"; admin login only allows the four roles | Team Head (reported to PM) | Accepted risk |

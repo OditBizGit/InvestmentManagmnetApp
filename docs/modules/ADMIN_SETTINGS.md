@@ -3,15 +3,20 @@
 Source: `lib/admin/settings/` (working tree, includes uncommitted edits to `screens/settings/settings_screen.dart`). Endpoints from `lib/core/constants/api_endpoints.dart`.
 
 ## 1. Purpose
-Admin "Settings" hub. A card menu that opens six in-place sub-screens (no router, a boolean flag per screen): Create Project, Staff and Allocation, Add Admin/Manager, User Complaints, Investor Rating, and (hidden) Admin Settings / staff screen permissions.
+Admin "Settings" hub. A card menu that opens seven in-place sub-screens (no router, a boolean flag per screen): Create Project, Staff and Allocation, Add Admin/Manager, User Complaints, Investor Rating, Custom Messages, and (hidden) Admin Settings / staff screen permissions.
 
 ## 2. Files
 Base: `lib/admin/settings/screens/`
 
 | Path | Class | Role |
 |---|---|---|
-| settings/settings_screen.dart | AdminSettingsScreen | Hub; holds 6 `_show*` booleans, swaps child screen |
-| settings/widgets/settings_option_cards.dart | SettingsOptionType (enum), SettingsOptionCards | Menu cards (createProject, addStaffAndAllocation, addAdmin, adminSettings [commented out, not shown], userComplaints, investorRating) |
+| settings/settings_screen.dart | AdminSettingsScreen | Hub; holds 7 `_show*` booleans, swaps child screen |
+| settings/widgets/settings_option_cards.dart | SettingsOptionType (enum), SettingsOptionCards | Menu cards (createProject, addStaffAndAllocation, addAdmin, adminSettings [commented out, not shown], userComplaints, investorRating, customMessages) |
+| custom_messages/model/announcement_model.dart | SendAnnouncementRequest, SendAnnouncementResponse, AnnouncementSummary | Request body `{subject, message}`; response envelope and the nine summary counters |
+| custom_messages/repository/announcement_repository.dart | AnnouncementRepository | POST `/api/Announcement/SendToInvestors`, 120 s per-request receive timeout, metadata-only `appLog` |
+| custom_messages/cubit/custom_messages_cubit.dart + custom_messages_state.dart | CustomMessagesCubit, CustomMessagesInitial/Sending/Success/Failure (sealed) | Send, duplicate guard, error mapping |
+| custom_messages/screen/custom_messages_screen.dart | CustomMessagesScreen | Screen; provides repo + cubit locally |
+| custom_messages/screen/widgets/ | custom_messages_form_card, announcement_summary_card, send_announcement_confirm_dialog | Form (Subject + multiline Message), 9-row summary, confirm dialog |
 | admin_settings/admin_settings_screen.dart | StaffAccessSettingsScreen | List of staff with allowed-screen counts (local only) |
 | admin_settings/staff_permissions_screen.dart | StaffPermissionsScreen | Toggle per-screen access for one staff; Save |
 | admin_settings/model/admin_staff_permission_model.dart | AdminScreenAccess, AdminStaffPermissionModel, `adminPermissionScreens` | Permission catalog (9 ids) |
@@ -51,6 +56,7 @@ Base: `lib/admin/settings/screens/`
 - **StaffAndAllocationScreen**: add staff form, staff list, tap a staff -> assigned-investors view.
 - **UserComplaintsScreen**: date range filter, list of `ComplaintCard`; actions Mark as read / Mark as Solved.
 - **InvestorRatingScreen**: top-rated toggle ("investor adding feature"), rating table with star widgets and checkboxes, Top Rated section.
+- **CustomMessagesScreen**: breadcrumb "Settings > Custom Messages" with Back to Settings (disabled while sending), Subject field and multiline Message area (both required), **Send Announcement** button, confirmation dialog, toast, and the Sending Summary card (right column on wide layouts, stacked below ~980 px). Provides `AnnouncementRepository(dio: getIt<Dio>())` and `CustomMessagesCubit` locally (not in get_it).
 - **StaffAccessSettingsScreen / StaffPermissionsScreen**: UI-only (see rules).
 
 ## 4. Cubits and states
@@ -74,6 +80,10 @@ Fields: investors, topInvestors, draftRatings (code->0.5..5 in half-star steps; 
 - `saveInvestorRating(code)`: requires effective rating 0.5..5; POST `SaveInvestorStarRating` ({investorId = userId, rating}); on success removes the draft and sets the investor's rating; refreshes top investors if the investor is in Top Rated. A failed save keeps the draft. Shares `_persistRating` with the header Save.
 - `saveAllRatings()` (header Save): first saves every pending draft rating sequentially through `_persistRating` (a failed one keeps its draft, the rest continue; `isSaving` true meanwhile). With no Top Rated selection it ends with the banner "Ratings saved." (or an error banner if some failed). With a selection it then runs the Top Rated add (guards: not already Top Rated, max 5, rating must be saved first, so a failed save blocks that investor); if any rating save failed, the final banner is an error that includes "Some ratings could not be saved. Please try again." even when the Top Rated add succeeded. While `isSaving` the row Save buttons and star inputs are disabled and `setDraftRating` is ignored. With no drafts and no selection: "Select investors using the checkboxes..." banner.
 - `removeTopInvestor(userId)`; `dismissBanner()`.
+
+### CustomMessagesCubit (sealed)
+States: `CustomMessagesInitial`, `CustomMessagesSending`, `CustomMessagesSuccess(message, summary?)`, `CustomMessagesFailure(message)`.
+- `send(subject, message)`: ignored while `Sending` (duplicate guard) and when either value is empty after trim; both values are trimmed; `if (isClosed) return;` after the await. Success message falls back to "Announcement sent.". Errors go through `ApiErrorMessage.from(e, fallback: 'Failed to send announcement.')`; `receiveTimeout`/`sendTimeout` show "The announcement may still be sending. Check with the investors or the server before sending again."
 
 ### StaffAllocationCubit (sealed)
 States: Initial, StaffLoading, StaffLoadFailure(message), StaffLoaded(staffMembers,isCreating,isRefreshing), InvestorsLoading/Loaded/LoadFailure (each carries staff + staffMembers), CreateSuccess(message), CreateFailure(message).
@@ -107,6 +117,7 @@ States: Initial, Loading, Success(complaints,message), Failure(message), ViewCom
 | StaffRepository.createStaff | POST | createStaff | /api/Staff/CreateStaff | fullName, designation, email, phoneNumber, role | CreateStaffResponseModel (`success`,`message`,`data`->StaffModel) |
 | .getStaff | GET | staffList | /api/Staff/GetStaffList | none | GetStaffResponseModel |
 | .getInvestorByStaff | GET | getInvestorByStaff | /api/Staff/GetInvestorsByStaff/{staffId} (placeholder replaced) | path staffId | GetInvestorsByStaffResponseModel |
+| AnnouncementRepository.sendToInvestors | POST | sendAnnouncementToInvestors | /api/Announcement/SendToInvestors | JSON: subject, message (trimmed) | `SendAnnouncementResponse` (`status`, `message`, `code`, `data` -> `AnnouncementSummary`); throws `Exception(message)` when `status != true`; DioException rethrown; keys camel or Pascal |
 | UserComplaintsRepository.getUserComplaints | GET | userComplaints | /api/Investor/GetComplaints | query fromDate, toDate (yyyy-MM-dd) | `data` list -> UserComplaintModel; null on error |
 | .viewComplaint | POST | viewComplaint | /api/Investor/ViewComplaint | complaintId | ViewComplaintModel |
 | .solveComplaint | POST | solveComplaint | /api/Investor/SolveComplaint | complaintId | SolveComplaintModel |
@@ -126,6 +137,7 @@ Note: staff models read `success`; investor-rating/project/admin models read `st
 - **Create Admin**: fullName required; username >= 3; password >= 6; email regex-validated; phone and alternate phone must be 10 digits (see source for whether alternate is optional - Unclear - needs human clarification); role dropdown: Admin -> `Admin`, Marketing Manager -> `MarketingManager`, Financial Manager -> `FinancialManager`.
 - **Add Staff**: fullName, designation (only option `Relationship Manager`; `Financial Manager` commented out), email regex, phoneNumber required 10 digits; `role` sent = selected designation.
 - **Investor Rating**: rating 0.5..5 (half stars), default 3 (pending until saved, see InvestorRatingCubit); max 5 Top Rated; new Top Rated requires saved (not draft) rating; unsaved drafts block adding (header Save saves them first); remove blocked while saving/removing in progress. Color tone of on-time %: >=90 success, >=70 warning, else (see source) other; percentage shown as null when totalDueCount == 0.
+- **Custom Messages**: Subject and Message are both required (whitespace-only counts as empty) and sent trimmed; no length limits are enforced in the app. Clicking Send Announcement validates, then asks "Send to all active investors?" (Cancel / Send; tapping outside = Cancel), then calls the API. While sending the button shows a spinner and is disabled, the fields are read-only and Back is disabled. Success: toast with the response message, form cleared, summary shown in this order: Active Investors, Emails Sent, Emails Failed, Emails Skipped, In-App Notifications Saved, Push Devices Attempted, Push Devices Succeeded, Investors With Notification Failure, Investors With Incomplete Push. If `data` is missing or has none of the nine keys, the message is shown with "Summary not returned by the server." (no zeros). Failure: error toast, form text kept, no summary; a new send clears the previous summary. Settings access is unchanged (Admin and SuperAdmin). **Logging**: `appLog` records only the subject/message lengths, the counters and the HTTP status; the announcement text, request body, response body, response message and exception text are never logged. The send uses a 120 s per-request receive timeout (global Dio stays 30 s) so a slow mass send is not reported as a failure that would invite a duplicate. Open: the endpoint contract is PM-provided and was not present in the local backend branch.
 - **Complaints**: default range last 30 days to today; marking solved is irreversible in UI (button disabled when solved).
 - **Admin Settings / permissions**: purely local (`setState`), seeded from `dummyAdminStaff`; no API; card is commented out in `settings_option_cards.dart`, though the screen is still wired in `_showAdminSettings`. Permission ids: dashboard, investors, payments, workProgress, reports, manageUsers, duePayments, pendingRequests, settings. Real navigation permissions live in `lib/admin/navigation/admin_nav_permissions.dart` (other module; not read here).
 
@@ -136,6 +148,7 @@ Note: staff models read `success`; investor-rating/project/admin models read `st
 4. Add staff -> list refresh; tap staff -> investors assigned.
 5. Complaints: choose date range -> list -> Mark as read -> Mark as solved.
 6. Investor rating: set stars -> Save per investor -> tick checkboxes (max 5) -> Add to Top Rated -> toggle dashboard visibility.
+7. Custom message: Settings -> Custom Messages -> fill Subject and Message -> Send Announcement -> confirm -> POST -> toast + Sending Summary.
 
 ```mermaid
 flowchart TD
@@ -144,8 +157,9 @@ flowchart TD
  S --> A[CreateAdminScreen]
  S --> C[UserComplaintsScreen]
  S --> R[InvestorRatingScreen]
+ S --> M[CustomMessagesScreen]
  S -.hidden.-> AS[StaffAccessSettingsScreen]
- P & SA & A & C & R & AS -->|onBack| S
+ P & SA & A & C & R & M & AS -->|onBack| S
 ```
 
 ```mermaid

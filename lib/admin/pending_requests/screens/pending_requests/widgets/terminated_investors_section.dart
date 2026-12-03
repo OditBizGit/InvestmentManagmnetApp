@@ -18,7 +18,7 @@ class TerminatedInvestorsSection extends StatefulWidget {
 
   final String searchQuery;
 
-  /// False for view-only roles (SuperAdmin): list only, no approve/reject.
+  /// False for view-only access (no review rights): list only, no approve/reject.
   final bool canReview;
 
   @override

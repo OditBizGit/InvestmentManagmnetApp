@@ -6,7 +6,7 @@ Complete feature inventory of the Maribel Wellness Centre Flutter app. Source of
 
 - One codebase, two interfaces selected at compile time by `const bool isAdmin` in `lib/main.dart` (`true` = admin web/desktop shell, `false` = investor/user mobile app). Role at login is additionally checked by `LoginCubit`; see [AUTHENTICATION.md](AUTHENTICATION.md).
 - Every feature follows `cubit/ + repository/ + model/ + screens|widgets` (see [ARCHITECTURE.md](ARCHITECTURE.md)). Repositories take the shared `Dio` from `get_it`; there is no router, navigation is `IndexedStack` + in-place sub-screens ([NAVIGATION.md](NAVIGATION.md)).
-- Admin role access (`AdminNavPermissions`): `SuperAdmin` sees all drawer items (Pending Requests and Monthly List view-only); `Admin` sees all except Pending Requests and Monthly List; `MarketingManager` sees only Pending Requests (can review); `FinancialManager` sees only Monthly List (can modify). The API enforces the same split with `[Authorize(Roles=...)]` (2026-11-25, SA1-SA7 in DECISIONS.md).
+- Admin role access (`AdminNavPermissions`): `SuperAdmin` sees all drawer items and can review Pending Requests and approve/reject on Monthly List like the two managers (2026-12-03, P2); `Admin` sees Investors, Payments, Work Progress, User Management and Settings only (no Dashboard, no Reports group, no Pending Requests, no Monthly List; P1); `MarketingManager` sees only Pending Requests (can review); `FinancialManager` sees only Monthly List (can modify). The UI rules are client-side; the API enforces its own `[Authorize(Roles=...)]` (SA1-SA7 on 2026-11-25, P1-P9 on 2026-12-03 in DECISIONS.md).
 
 ## 2. Admin modules (`lib/admin/*`)
 
@@ -63,9 +63,9 @@ Complete feature inventory of the Maribel Wellness Centre Flutter app. Source of
 - **Doc:** [modules/ADMIN_REPORTS.md](modules/ADMIN_REPORTS.md).
 
 ### 2.8 Settings (`lib/admin/settings`)
-- **Responsibility:** hub of six in-place sub-screens: Create Project (single project only; image + signature; fund-limit dialog), Staff & Allocation, Create Admin, User Complaints, Investor Rating / Top Rated (max 5, dashboard visibility toggle), and a hidden local-only staff-permissions screen.
-- **Cubits/Repositories:** `CreateProjectCubit`/`ProjectRepository`, `StaffAllocationCubit`/`StaffRepository`, `CreateAdminCubit`/`CreateAdminRepository`, `UserComplaintsCubit`/`UserComplaintsRepository`, `InvestorRatingCubit`/`InvestorRatingRepository`.
-- **API:** `CreateProject`, `GetProjects`, `CreateStaff`, `GetStaffList`, `GetInvestorsByStaff/{staffId}`, `CreateAdmin`, `GetAdmins`, `GetComplaints`, `ViewComplaint`, `SolveComplaint`, `InvestorRatingDetails`, `SaveInvestorStarRating`, `AddTopInvestor`, `RemoveTopInvestor`, `GetTopInvestors`, `UpdateTopInvestorsInvestorVisibility`.
+- **Responsibility:** hub of seven in-place sub-screens: Create Project (single project only; image + signature; fund-limit dialog), Staff & Allocation, Create Admin, User Complaints, Investor Rating / Top Rated (max 5, dashboard visibility toggle), Custom Messages (send an announcement to all active investors, with confirmation and a sending summary), and a hidden local-only staff-permissions screen.
+- **Cubits/Repositories:** `CreateProjectCubit`/`ProjectRepository`, `StaffAllocationCubit`/`StaffRepository`, `CreateAdminCubit`/`CreateAdminRepository`, `UserComplaintsCubit`/`UserComplaintsRepository`, `InvestorRatingCubit`/`InvestorRatingRepository`, `CustomMessagesCubit`/`AnnouncementRepository`.
+- **API:** `CreateProject`, `GetProjects`, `CreateStaff`, `GetStaffList`, `GetInvestorsByStaff/{staffId}`, `CreateAdmin`, `GetAdmins`, `Announcement/SendToInvestors`, `GetComplaints`, `ViewComplaint`, `SolveComplaint`, `InvestorRatingDetails`, `SaveInvestorStarRating`, `AddTopInvestor`, `RemoveTopInvestor`, `GetTopInvestors`, `UpdateTopInvestorsInvestorVisibility`.
 - **Depends on:** funding&payments (limit dialog), investors. **Doc:** [modules/ADMIN_SETTINGS.md](modules/ADMIN_SETTINGS.md).
 
 ### 2.9 User Management (`lib/admin/user_management`)

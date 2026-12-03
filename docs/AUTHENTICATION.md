@@ -37,8 +37,9 @@ Roles: `Admin`, `SuperAdmin`, `FinancialManager`, `MarketingManager`; investors 
 |---|---|---|
 | MarketingManager | pendingRequests only | pendingRequests |
 | FinancialManager | monthlyList only | monthlyList |
-| SuperAdmin | all items; Pending Requests and Monthly List are view-only | dashboard |
-| Admin / other / null | all except pendingRequests and monthlyList | dashboard |
+| SuperAdmin | all items; same review/modify actions as MarketingManager (Pending Requests) and FinancialManager (Monthly List) (PM 2026-12-03, P2) | dashboard |
+| Admin | investors, fundingPayments, workProgress, manageUsers, duePayments, settings (no Dashboard, no Reports group, no Pending Requests, no Monthly List) (PM 2026-12-03, P1) | investors (first allowed) |
+| other / null | all except pendingRequests and monthlyList (unchanged fallback) | dashboard |
 Comment in source: "Local until backend permissions arrive" - permissions are client-side only; backend enforcement is not implemented yet; server-side role checks are planned by the backend team (security finding H2, decision D2 in DECISIONS.md). Logout is always available.
 
 ## Unauthorized (401/403) handling

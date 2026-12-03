@@ -84,6 +84,7 @@ class ApiEndpoints {
   static const String paymentVerificationHistory =
       '/api/Investor/PaymentVerificationHistory';
   static const String acceptOrRejectPaymentStatus = "/api/Investor/ReviewPaymentVerification";
+  static const String sendAnnouncementToInvestors = "/api/Announcement/SendToInvestors";
 
 
 

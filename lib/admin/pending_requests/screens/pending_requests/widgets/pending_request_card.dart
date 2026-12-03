@@ -20,7 +20,7 @@ class PendingRequestCard extends StatelessWidget {
   final PendingRequestModel request;
   final VoidCallback onReview;
 
-  /// False for view-only roles (SuperAdmin): the button always reads
+  /// False for view-only access (no review rights): the button always reads
   /// "View request".
   final bool canReview;
 

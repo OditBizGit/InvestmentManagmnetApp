@@ -4,10 +4,12 @@ import 'package:maribel_wellness_centre_application/admin/navigation/admin_side_
 ///
 /// - MarketingManager: Pending Requests only (can review requests).
 /// - FinancialManager: Monthly List only (can approve/reject payments).
-/// - SuperAdmin: every item, explicitly. Pending Requests and Monthly List are
-///   view-only for SuperAdmin (the review/modify checks below are false).
-/// - Admin and unknown/null roles: every item except Pending Requests and
-///   Monthly List.
+/// - SuperAdmin: every item, explicitly, and the same review/modify actions as
+///   MarketingManager (Pending Requests) and FinancialManager (Monthly List).
+/// - Admin: Investors, Payments, Work Progress, Manage Users, Due Payments and
+///   Settings. No Dashboard, no Reports group, no Pending Requests, no Monthly
+///   List.
+/// - Unknown/null roles: every item except Pending Requests and Monthly List.
 ///
 /// The API is the real guard; these rules only decide what the UI shows.
 class AdminNavPermissions {
@@ -60,6 +62,9 @@ class AdminNavPermissions {
         .any((allowed) => allowed == normalized);
   }
 
+  static bool isAdmin(String? role) =>
+      normalizeRole(role) == normalizeRole(adminRole);
+
   static bool isMarketingManager(String? role) =>
       normalizeRole(role) == normalizeRole(marketingManagerRole);
 
@@ -69,7 +74,8 @@ class AdminNavPermissions {
   static bool isSuperAdmin(String? role) =>
       normalizeRole(role) == normalizeRole(superAdminRole);
 
-  /// Fallback set for Admin and unknown/null roles.
+  /// Fallback set for unknown/null roles, and the base set the Admin set is
+  /// derived from (Admin then subtracts [_adminHiddenItems]).
   static Set<AdminDrawerItem> _allExceptPendingRequestsAndMonthlyList() {
     return AdminDrawerItem.values
         .where(
@@ -79,6 +85,16 @@ class AdminNavPermissions {
         )
         .toSet();
   }
+
+  /// Dashboard and the whole Reports group: not available to Admin.
+  static const Set<AdminDrawerItem> _adminHiddenItems = {
+    AdminDrawerItem.dashboard,
+    AdminDrawerItem.reports,
+    AdminDrawerItem.staffReport,
+    AdminDrawerItem.expectedVsActual,
+    AdminDrawerItem.refundTermination,
+    AdminDrawerItem.investorStatement,
+  };
 
   /// Drawer items the role may open. Logout is always available outside this set.
   static Set<AdminDrawerItem> allowedDrawerItems(String? role) {
@@ -93,9 +109,15 @@ class AdminNavPermissions {
       // widen or shrink SuperAdmin.
       return AdminDrawerItem.values.toSet();
     }
+    if (isAdmin(role)) {
+      return _allExceptPendingRequestsAndMonthlyList()
+          .difference(_adminHiddenItems);
+    }
     return _allExceptPendingRequestsAndMonthlyList();
   }
 
+  /// Landing item: Dashboard when the role may open it, else the first allowed
+  /// item (Investors for Admin).
   static AdminDrawerItem defaultDrawerItem(String? role) {
     if (isMarketingManager(role)) {
       return AdminDrawerItem.pendingRequests;
@@ -103,24 +125,29 @@ class AdminNavPermissions {
     if (isFinancialManager(role)) {
       return AdminDrawerItem.monthlyList;
     }
-    return AdminDrawerItem.dashboard;
+    if (canOpen(AdminDrawerItem.dashboard, role)) {
+      return AdminDrawerItem.dashboard;
+    }
+    return AdminDrawerItem.values.firstWhere((item) => canOpen(item, role));
   }
 
   static bool canOpen(AdminDrawerItem item, String? role) =>
       allowedDrawerItems(role).contains(item);
 
-  /// May open Pending Requests (MarketingManager reviews, SuperAdmin views).
+  /// May open Pending Requests (MarketingManager, SuperAdmin).
   static bool canAccessPendingRequests(String? role) =>
       isMarketingManager(role) || isSuperAdmin(role);
 
-  /// May accept/reject payment and block requests (MarketingManager only).
+  /// May accept/reject payment and block requests (MarketingManager,
+  /// SuperAdmin).
   static bool canReviewPendingRequests(String? role) =>
-      isMarketingManager(role);
+      isMarketingManager(role) || isSuperAdmin(role);
 
   /// May open Monthly List (FinancialManager, SuperAdmin).
   static bool canAccessMonthlyList(String? role) =>
       canOpen(AdminDrawerItem.monthlyList, role);
 
-  /// May approve/reject monthly payments (FinancialManager only).
-  static bool canModifyMonthlyList(String? role) => isFinancialManager(role);
+  /// May approve/reject monthly payments (FinancialManager, SuperAdmin).
+  static bool canModifyMonthlyList(String? role) =>
+      isFinancialManager(role) || isSuperAdmin(role);
 }
