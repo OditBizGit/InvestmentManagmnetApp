@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 
 import '../../core/constants/api_endpoints.dart';
@@ -22,6 +24,8 @@ class AuthRepository {
         password: password,
         userRole: userRole,
       );
+
+      log("request: ${request.toJson()}");
 
       final response = await dio.post(
         ApiEndpoints.login,

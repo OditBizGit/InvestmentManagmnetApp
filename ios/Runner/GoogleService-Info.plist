@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.maribelWellnessCentreApplication</string>
+	<string>com.mictco.maribel.investment</string>
 	<key>PROJECT_ID</key>
 	<string>maribel-wellness</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:642905262049:ios:7aa91447f7601b4da934a0</string>
+	<string>1:642905262049:ios:7267aa39a504b7c4a934a0</string>
 </dict>
 </plist>
