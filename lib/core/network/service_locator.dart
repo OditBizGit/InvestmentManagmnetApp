@@ -44,7 +44,7 @@ const String kDummyBaseUrl = 'http://103.38.50.206:3061/';
 
 /// API base URL used by network clients / repositories.
 /// Switch environment by pointing kBaseUrl at kLiveBaseUrl or kDummyBaseUrl.
-const String kBaseUrl = kDummyBaseUrl;
+const String kBaseUrl = kLiveBaseUrl;
 
 String _normalizeBaseUrl(String url) {
   final trimmed = url.trim();
