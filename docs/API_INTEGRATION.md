@@ -115,7 +115,7 @@ Report endpoints (`ReportController`) are Admin/SuperAdmin only and use the `{su
 
 | Constant | Method | Path | Repository.method (file) | Cubit | Screen | Models |
 |---|---|---|---|---|---|---|
-| `registerDevice` | POST `{deviceToken, platform}` | `/api/Notification/RegisterDevice` | `NotificationsRepository.registerDevice` (`U/home/repository/notifications_repository.dart`) | none; called from `NotificationService.registerDeviceToken()` after login | none | `RegisterDeviceRequestModel` -> `RegisterDeviceResponseModel` |
+| `registerDevice` | POST `{deviceToken, platform}` | `/api/Notification/RegisterDevice` | `NotificationsRepository.registerDevice` (`U/home/repository/notifications_repository.dart`) | none; called from `NotificationService.registerDeviceToken()` (via `ensurePermissionAndRegister`, once the investor home mounts after permission is granted) | none | `RegisterDeviceRequestModel` -> `RegisterDeviceResponseModel` |
 | `getMyNotifications` | GET | `/api/Notification/GetMyNotifications` | `NotificationsRepository.getMyNotifications` | `NotificationsCubit` | `NotificationScreen` | `NotificationsResponseModel` -> `AppNotificationModel` |
 | `getUnreadCount` | GET | `/api/Notification/GetUnreadCount` | `NotificationsRepository.getUnreadCount` | `NotificationsCubit` | Home bell badge | `UnreadCountResponseModel` |
 | `markAsRead` | POST (id appended) | `/api/Notification/MarkAsRead/{notificationId}` | `NotificationsRepository.markAsRead` | `NotificationsCubit` | `NotificationScreen` | `MarkAsReadResponseModel` |

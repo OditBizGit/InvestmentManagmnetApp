@@ -35,6 +35,7 @@ Environment: Dart `^3.12.1`. App version `1.0.3+3`.
 | firebase_core | ^4.15.0 | Firebase init (`main.dart`, `firebase_options.dart`) |
 | firebase_messaging | ^16.7.0 | FCM (`notification_service.dart`) |
 | flutter_local_notifications | ^22.3.1 | Foreground notifications |
+| app_settings | ^7.0.0 | Pinned to 7.x: 8.x+ is Swift Package Manager only and the iOS project uses CocoaPods. Open the app's notification settings from the "Notifications are off" dialog (`core/utils/notifications_off_dialog.dart`) |
 | url_launcher | ^6.3.1 | Open links/phone/WhatsApp-style URLs |
 
 ## Dev

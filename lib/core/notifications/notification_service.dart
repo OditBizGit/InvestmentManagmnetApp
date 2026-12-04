@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:maribel_wellness_centre_application/core/account/auth_navigation_guard.dart';
+import 'package:maribel_wellness_centre_application/core/notifications/notification_permission_policy.dart';
 import 'package:maribel_wellness_centre_application/core/storage/local_storage.dart';
 import 'package:maribel_wellness_centre_application/user/home/notification_screen.dart';
 import 'package:maribel_wellness_centre_application/user/home/repository/notifications_repository.dart';
@@ -41,8 +42,9 @@ class NotificationService {
   Future<void> initialize() async {
     if (_initialized) return;
 
+    // Permission is NOT requested here: it is asked on the investor home
+    // screen after login via [ensurePermissionAndRegister].
     await _initLocalNotifications();
-    await _requestPermission();
 
     await _messaging.setForegroundNotificationPresentationOptions(
       alert: true,
@@ -60,12 +62,65 @@ class NotificationService {
       _registerToken(token);
     });
 
-    if (_isInvestorSession()) {
-      await registerDeviceToken();
-    }
-
     _initialized = true;
   }
+
+  bool _permissionFlowRunning = false;
+
+  /// Asks for notification permission when appropriate and registers the
+  /// device token. Called when the investor home screen mounts.
+  ///
+  /// On iOS the permission must precede [registerDeviceToken]: the APNs token
+  /// only arrives after permission is granted, and [_waitForApnsToken] gives
+  /// up after ~5s otherwise.
+  Future<NotificationPermissionOutcome> ensurePermissionAndRegister({
+    required bool afterFreshLogin,
+  }) async {
+    if (!_isInvestorSession() || _permissionFlowRunning) {
+      return NotificationPermissionOutcome.skipped;
+    }
+    _permissionFlowRunning = true;
+    try {
+      final plan = planNotificationPermission(
+        status: await _currentAuthorizationStatus(),
+        afterFreshLogin: afterFreshLogin,
+        isAndroid: !kIsWeb && Platform.isAndroid,
+      );
+
+      switch (plan) {
+        case NotificationPermissionPlan.skip:
+          return NotificationPermissionOutcome.skipped;
+        case NotificationPermissionPlan.registerOnly:
+          await registerDeviceToken();
+          return NotificationPermissionOutcome.registered;
+        case NotificationPermissionPlan.settingsDialog:
+          return NotificationPermissionOutcome.needsSettings;
+        case NotificationPermissionPlan.requestOs:
+        case NotificationPermissionPlan.requestOsThenSettings:
+          await _requestPermission();
+          if (_isGranted(await _currentAuthorizationStatus())) {
+            await registerDeviceToken();
+            return NotificationPermissionOutcome.registered;
+          }
+          // First-time decliners are not nagged again in the same session.
+          return plan == NotificationPermissionPlan.requestOsThenSettings
+              ? NotificationPermissionOutcome.needsSettings
+              : NotificationPermissionOutcome.skipped;
+      }
+    } catch (e) {
+      appLog('Notification permission flow failed: $e');
+      return NotificationPermissionOutcome.skipped;
+    } finally {
+      _permissionFlowRunning = false;
+    }
+  }
+
+  Future<AuthorizationStatus> _currentAuthorizationStatus() async =>
+      (await _messaging.getNotificationSettings()).authorizationStatus;
+
+  bool _isGranted(AuthorizationStatus status) =>
+      status == AuthorizationStatus.authorized ||
+      status == AuthorizationStatus.provisional;
 
   /// Opens the notification screen if the app was launched from a tap.
   /// Call after splash has navigated to the authenticated user home shell.
@@ -188,6 +243,11 @@ class NotificationService {
       appLog('Notification permission: ${settings.authorizationStatus}');
     }
 
+    // FCM already requests POST_NOTIFICATIONS on Android 13+. Asking again via
+    // flutter_local_notifications after a decline would show a second OS
+    // prompt straight away (and a second decline is permanent), so only do it
+    // when the first request was granted (then it is a no-op).
+    if (!_isGranted(settings.authorizationStatus)) return;
     final androidPlugin = _localNotifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin

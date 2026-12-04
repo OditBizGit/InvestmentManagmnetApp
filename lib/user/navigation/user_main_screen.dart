@@ -7,7 +7,10 @@ import 'package:maribel_wellness_centre_application/core/account/account_block_c
 import 'package:maribel_wellness_centre_application/core/account/account_status_monitor.dart';
 import 'package:maribel_wellness_centre_application/core/account/auth_navigation_guard.dart';
 import 'package:maribel_wellness_centre_application/core/network/service_locator.dart';
+import 'package:maribel_wellness_centre_application/core/notifications/notification_permission_policy.dart';
+import 'package:maribel_wellness_centre_application/core/notifications/notification_service.dart';
 import 'package:maribel_wellness_centre_application/core/utils/app_snack_bar.dart';
+import 'package:maribel_wellness_centre_application/core/utils/notifications_off_dialog.dart';
 import 'package:maribel_wellness_centre_application/user/home/home_screen.dart';
 import 'package:maribel_wellness_centre_application/user/investments/investments_screen.dart';
 import 'package:maribel_wellness_centre_application/user/navigation/tab_reselect_notifier.dart';
@@ -53,6 +56,23 @@ class _UserMainScreenState extends State<UserMainScreen> {
       (_) => _refreshAccountStatus(),
     );
     _refreshAccountStatus();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _promptForNotifications(),
+    );
+  }
+
+  /// Asks for notification permission (and registers the device token) now
+  /// that an investor is on the home screen.
+  Future<void> _promptForNotifications() async {
+    if (!getIt.isRegistered<NotificationService>()) return;
+    // Consume exactly once per mount, before any await.
+    final afterFreshLogin = FreshLoginFlag.consume();
+    final outcome = await getIt<NotificationService>()
+        .ensurePermissionAndRegister(afterFreshLogin: afterFreshLogin);
+    if (!mounted) return;
+    if (outcome == NotificationPermissionOutcome.needsSettings) {
+      await showNotificationsOffDialog(context);
+    }
   }
 
   @override

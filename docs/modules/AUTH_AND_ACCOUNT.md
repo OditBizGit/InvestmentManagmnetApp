@@ -37,7 +37,7 @@ Wiring (outside scope but relevant): lib/main.dart (MaterialApp builder stacks t
 4. If `allowedRoles` given (admin web): returned role must be in list, else failure "Access denied. Only Admin, Super Admin, Financial Manager, and Marketing Manager accounts can log in here." Else if `requiredRole` given (investor app passes `'Investor'`): case-insensitive equality else "Access denied. Only Investor accounts can log in here."
 5. `LocalStorage.saveSession(...)` (token, userId, username, fullName, userRole, email, investorCode, profileImage, isActive). `saveSession` clears the old session first.
 6. If role is investor and `AccountBlockCubit` registered -> `applyIsActive(data.isActive)`.
-7. If investor -> `NotificationService.registerDeviceToken()` (calls `/api/Notification/RegisterDevice` through the notifications repository; see USER_HOME.md).
+7. If investor -> `FreshLoginFlag.mark()`. The home screen then calls `NotificationService.ensurePermissionAndRegister` (permission prompt, then `/api/Notification/RegisterDevice` through the notifications repository; see DEVICE_INTEGRATIONS.md).
 8. Emit `LoginSuccess`. Any exception -> `LoginFailure(message without 'Exception: ')`.
 
 `LoginCubit.logout()`: set `suppressAuthenticatedNavigation=true` before first await, `LocalStorage.clearSession()`, `AccountBlockCubit.reset()`, emit `LoginInitial`.
@@ -120,7 +120,7 @@ flowchart TD
 In: `SplashScreen` (app home), logout from profile (`LoginScreen` with 'Logged out successfully'), overlay OK. Out: `UserMainScreen` (investor), `AdminMainScreen` (admin, chosen in main.dart / by `home` argument).
 
 ## 10. Dependencies
-`LocalStorage`, `getIt`/service_locator, `NotificationService` (registerDeviceToken, handlePendingInitialMessage, `notificationNavigatorKey`), `AdminNavPermissions` (admin module), `ProfileRepository` (user profile), `ApiEndpoints`, `AppSnackBar`, `AppToast`.
+`LocalStorage`, `getIt`/service_locator, `NotificationService` (handlePendingInitialMessage, `notificationNavigatorKey`), `FreshLoginFlag`, `AdminNavPermissions` (admin module), `ProfileRepository` (user profile), `ApiEndpoints`, `AppSnackBar`, `AppToast`.
 
 ## 11. Unclear items
 - Unclear - needs human clarification: `refreshToken` handling; `saveSession` accepts it but login model has no refresh token and no 401 handling exists in the Dio interceptor.

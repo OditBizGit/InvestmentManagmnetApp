@@ -8,7 +8,7 @@ import 'package:maribel_wellness_centre_application/core/account/account_block_c
 import 'package:maribel_wellness_centre_application/core/account/auth_navigation_guard.dart';
 import 'package:maribel_wellness_centre_application/core/network/service_locator.dart';
 import 'package:maribel_wellness_centre_application/core/network/token_refresh_service.dart';
-import 'package:maribel_wellness_centre_application/core/notifications/notification_service.dart';
+import 'package:maribel_wellness_centre_application/core/notifications/notification_permission_policy.dart';
 import 'package:maribel_wellness_centre_application/core/storage/local_storage.dart';
 
 part 'login_state.dart';
@@ -17,12 +17,10 @@ class LoginCubit extends Cubit<LoginState> {
   LoginCubit({
     required this._authRepository,
     required this._localStorage,
-    required this._notificationService,
   }) : super(LoginInitial());
 
   final AuthRepository _authRepository;
   final LocalStorage _localStorage;
-  final NotificationService? _notificationService;
 
   Future<void> login({
     required String username,
@@ -120,8 +118,10 @@ class LoginCubit extends Cubit<LoginState> {
         await getIt<AccountBlockCubit>().applyIsActive(data.isActive);
       }
 
+      // The home screen asks for notification permission and registers the
+      // device token once it mounts; tell it this is a fresh login.
       if (data.userRole.toLowerCase() == 'investor') {
-        await _notificationService?.registerDeviceToken();
+        FreshLoginFlag.mark();
       }
 
       emit(LoginSuccess(response));

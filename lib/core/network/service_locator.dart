@@ -44,7 +44,7 @@ const String kDummyBaseUrl = 'http://103.38.50.206:3061/';
 
 /// API base URL used by network clients / repositories.
 /// Switch environment by pointing kBaseUrl at kLiveBaseUrl or kDummyBaseUrl.
-const String kBaseUrl = kLiveBaseUrl;
+const String kBaseUrl = kDummyBaseUrl;
 
 String _normalizeBaseUrl(String url) {
   final trimmed = url.trim();
@@ -263,9 +263,6 @@ Future<void> setupDi() async {
         () => LoginCubit(
       authRepository: getIt<AuthRepository>(),
       localStorage: getIt<LocalStorage>(),
-      notificationService: isMobileNotificationPlatform
-          ? getIt<NotificationService>()
-          : null,
     ),
   );
 
