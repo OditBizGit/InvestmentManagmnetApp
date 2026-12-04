@@ -13,7 +13,7 @@ Files: `lib/auth/**`, `lib/core/storage/local_storage.dart`, `lib/core/account/*
   4. if a role was selected, its normalised value must equal the returned `userRole` (else "not registered as the selected role");
   5. if `allowedRoles` given (admin web), returned role must be in it; else if `requiredRole` given (mobile: `Investor`) it must match case-insensitively;
   6. `LocalStorage.saveSession(...)` (clears previous session first);
-  7. for investors: `AccountBlockCubit.applyIsActive(data.isActive)` and `NotificationService.registerDeviceToken()` (service is `null` on non-mobile platforms);
+  7. for investors: `AccountBlockCubit.applyIsActive(data.isActive)` and `FreshLoginFlag.mark()` (the notification permission prompt and device-token registration now happen when the investor home mounts via `NotificationService.ensurePermissionAndRegister`; `LoginCubit` no longer depends on `NotificationService`);
   8. emits `LoginSuccess`.
 - UI: mobile `LoginScreen` (investor), `AdminWebLoginScreen` (width >= 900, role dropdown Admin / Super Admin / Financial Manager / Marketing Manager mapped by `AdminNavPermissions.apiRoleForWebLoginLabel` to API values `Admin`, `SuperAdmin`, `FinancialManager`, `MarketingManager`).
 
