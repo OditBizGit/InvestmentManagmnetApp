@@ -37,7 +37,7 @@ import 'package:maribel_wellness_centre_application/user/updates/repository/upda
 final GetIt getIt = GetIt.instance;
 
 /// Live API base URL.
-const String kLiveBaseUrl = 'http://maribell.mictco.com:3052/';
+const String kLiveBaseUrl = 'https://maribell-api.mictco.com/';
 
 /// Dummy (test) API base URL.
 const String kDummyBaseUrl = 'http://103.38.50.206:3061/';
