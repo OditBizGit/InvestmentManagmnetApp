@@ -1,0 +1,5 @@
+# Release security and performance checklist
+
+Security: threat model, user isolation/IDOR, token rotation/revocation, password hashing, SQL parameterization, CSRF/CORS, TLS, input limits, rate limiting, audit redaction and privilege tests, secure local storage, dependency/secret/static/container scans, staging API dynamic scans, payment verification and AI prompt injection/quota concurrency. Verify backups, restoration, least privilege, production Swagger protection and private DB connectivity. No critical/high unresolved findings for production; document residual risks.
+
+Performance: establish workload and dataset, run baseline, normal load, ramp, spike, stress, soak and recovery on staging. Measure p50/p95/p99, RPS, 5xx, CPU/RSS/GC, connections/locks and audit growth. Initial hypotheses: normal CRUD p95 <200ms, dashboard <500ms, 100 virtual users, normal 5xx <0.1%, sustained CPU <75%, pool max 20, API budget 1–2GB. Owner must approve workload/SLO; not benchmark results. Separate AI/export/sync tests. No stress on production. Compare before/after and report hardware and test limitations.
